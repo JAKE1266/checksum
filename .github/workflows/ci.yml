@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    name: 测试(${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: 运行单元测试
+        run: python -m unittest discover -s tests -v
+      - name: 冒烟测试(生成 → 校验通过)
+        run: |
+          python -m checksum --version
+          printf 'hello' > smoke.txt
+          python -m checksum gen smoke.txt -o smoke.sha256
+          python -m checksum verify smoke.sha256
