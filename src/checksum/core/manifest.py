@@ -61,10 +61,9 @@ def parse_manifest_text(text: str) -> list:
     """解析清单文本,返回 ``[ManifestEntry]``;格式非法的行报 ``ValueError``。"""
     entries: list = []
     for line_no, raw in enumerate(text.replace("\r\n", "\n").split("\n"), start=1):
-        line = raw.strip()
-        if not line or line.startswith("#"):
+        if not raw.strip() or raw.lstrip().startswith("#"):
             continue
-        match = _LINE_RE.match(line)
+        match = _LINE_RE.match(raw.lstrip())
         if not match:
             raise ValueError(f"第 {line_no} 行不是合法清单行:{raw!r}")
         entries.append(ManifestEntry(digest=match.group(1).lower(),

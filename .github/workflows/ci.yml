@@ -3,27 +3,62 @@ name: CI
 on:
   push:
     branches: [main, master]
+    tags: ["v*"]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
+  build:
+    name: 构建并检查发行包
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 安装构建工具
+        run: python -m pip install build twine
+      - name: 构建 wheel 与 sdist
+        run: python -m build
+      - name: 检查发行包元数据
+        run: python -m twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/*
+          if-no-files-found: error
+
   test:
-    name: 测试(${{ matrix.os }}, Python ${{ matrix.python }})
+    name: 已安装测试(${{ matrix.os }}, Python ${{ matrix.python }})
+    needs: build
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-24.04, windows-latest, macos-15-intel]
         python: ["3.9", "3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: 运行单元测试
-        run: python -m unittest discover -s tests -v
-      - name: 冒烟测试(生成 → 校验通过)
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist
+      - name: 离线安装真实 wheel
+        run: python -m pip install --no-index --no-deps dist/*.whl
+      - name: 检查依赖一致性
+        run: python -m pip check
+      - name: 仓库外已安装冒烟
         run: |
-          python -m checksum --version
-          printf 'hello' > smoke.txt
-          python -m checksum gen smoke.txt -o smoke.sha256
-          python -m checksum verify smoke.sha256
+          mkdir -p "$RUNNER_TEMP/checksum-installed-check"
+          cd "$RUNNER_TEMP/checksum-installed-check"
+          python "$GITHUB_WORKSPACE/tests/smoke_installed.py"
+      - name: 运行完整测试
+        run: python -m unittest discover -s "$GITHUB_WORKSPACE/tests" -v

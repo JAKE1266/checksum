@@ -10,7 +10,7 @@
 from checksum.core.manifest import (file_digest, format_manifest_line,
                                     parse_manifest_text, verify_manifest)
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = ["file_digest", "format_manifest_line", "parse_manifest_text",
            "verify_manifest", "__version__"]

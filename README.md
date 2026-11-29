@@ -6,24 +6,27 @@
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-16%20passing-success)
+![Tests](https://img.shields.io/badge/tests-20%20passing-success)
 
 ## ✨ 特性
 
 - 🔐 **三算法**:sha256 / sha1 / md5(标准库 hashlib,分块读取内存恒定)
-- 📋 **清单兼容**:sha256sum 风格 `摘要  路径` 格式,支持 `#` 注释与含空格路径
+- 📋 **清单兼容**:sha256sum 风格 `摘要  路径` 格式,支持 `#` 注释、含空格及尾部空白路径
 - 🚨 **明确报告**:缺失与摘要不符分别列出,附预期/实际值;退出码 0/1
 - 📤 **`--json`** 结构化输出
-- 🧪 **16 个单元测试**(sha256("abc") 等已知向量锚定);三系统 CI
+- 🧪 **20 个单元测试**(sha256("abc") 等已知向量锚定);三系统真实 wheel CI
 
 ## 📦 安装
 
 ```bash
-git clone https://github.com/JAKE1266/checksum.git
-cd checksum
-python -m checksum --help    # 克隆即用
+python -m pip install .
+checksum --version
+```
 
-pip install .                # 或安装为命令(获得 checksum 命令)
+源码开发时可运行:
+
+```bash
+PYTHONPATH=src python -m checksum --help
 ```
 
 ## 🚀 快速上手
@@ -63,18 +66,19 @@ $ checksum verify checksums.sha256
 
 ```
 checksum/
-├── .github/workflows/ci.yml   # CI:三系统 × Python 3.9-3.13(生成→校验冒烟)
+├── .github/workflows/ci.yml   # CI:真实 wheel × 三系统 × Python 3.9/3.11/3.13
 ├── src/checksum/
 │   ├── core/manifest.py       # 摘要计算 / 清单解析 / 校验报告
 │   └── cli.py                 # gen / verify 子命令
-├── tests/                     # 16 个单元测试
+├── tests/                     # 20 个单元测试与已安装冒烟
 └── pyproject.toml
 ```
 
 ## 🧪 开发与测试
 
 ```bash
-PYTHONPATH=src python -m unittest discover -s tests -v
+python -m pip install .
+python -m unittest discover -s tests -v
 ```
 
 ## 🗺 路线图
