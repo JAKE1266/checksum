@@ -1,3 +1,5 @@
+> **已并入 [pykit](https://github.com/JAKE1266/pykit)，请使用 pykit checksum** — 本仓库保留为历史参考。
+
 # checksum
 
 > 零依赖的批量校验和工具:生成 sha256sum 兼容清单,一条命令逐条校验。
